@@ -32,25 +32,25 @@ jobs:
           cp -a /tmp/mirror/instax-memory-film.lyubovzhegalina.chatgpt.site/. _site/
           touch _site/.nojekyll
 
-      - name: Fit hero camera within the viewport
+      - name: Remove trailing periods from headings
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           page = Path("_site/index.html")
           html = page.read_text(encoding="utf-8")
-          style = """
-          <style id="github-pages-camera-fit">
-            @media (min-width: 900px) {
-              .hero-product {
-                scale: 0.78 !important;
-                transform-origin: center center !important;
-              }
-            }
-          </style>
-          """
-          if 'id="github-pages-camera-fit"' not in html:
-              html = html.replace("</head>", style + "\n</head>")
+          heading = re.compile(r"(<h[1-6]\b[^>]*>)(.*?)(</h[1-6]>)", re.IGNORECASE | re.DOTALL)
+          trailing_period = re.compile(
+              r"\.(?=\s*(?:<br\s*/?>|</(?:span|strong|em|small|b|i)>|$))",
+              re.IGNORECASE,
+          )
+
+          def clean(match):
+              content = trailing_period.sub("", match.group(2))
+              return match.group(1) + content + match.group(3)
+
+          html = heading.sub(clean, html)
           page.write_text(html, encoding="utf-8")
           PY
 
