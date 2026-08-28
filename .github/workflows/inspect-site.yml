@@ -1,0 +1,18 @@
+name: Inspect mirrored site structure
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect homepage selectors
+        run: |
+          wget -qO /tmp/index.html "https://instax-memory-film.lyubovzhegalina.chatgpt.site/"
+          echo "--- Image elements ---"
+          grep -inE "<img|camera|hero|product" /tmp/index.html | head -n 200
