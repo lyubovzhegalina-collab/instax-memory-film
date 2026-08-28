@@ -11,42 +11,12 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect transition CSS and JavaScript
+      - name: Inspect transition render logic
         run: |
-          wget \
-            --mirror \
-            --page-requisites \
-            --no-parent \
-            --directory-prefix=/tmp/mirror \
-            "https://instax-memory-film.lyubovzhegalina.chatgpt.site/"
+          wget -qO /tmp/main.js "https://instax-memory-film.lyubovzhegalina.chatgpt.site/src/main.js"
           python3 - <<'PY'
           from pathlib import Path
-
-          root = Path("/tmp/mirror/instax-memory-film.lyubovzhegalina.chatgpt.site")
-          needles = ("hero-product", "final-product", "transition-01", "transition-02", "product-layer")
-          for path in root.rglob("*"):
-              if path.suffix.lower() not in {".html", ".css", ".js"}:
-                  continue
-              text = path.read_text(encoding="utf-8", errors="ignore")
-              hits = []
-              for needle in needles:
-                  start = 0
-                  while True:
-                      pos = text.find(needle, start)
-                      if pos < 0:
-                          break
-                      hits.append((pos, needle))
-                      start = pos + len(needle)
-              if not hits:
-                  continue
-              print(f"=== {path.relative_to(root)} ===")
-              shown = set()
-              for pos, needle in sorted(hits):
-                  lo = max(0, pos - 450)
-                  hi = min(len(text), pos + 850)
-                  snippet = text[lo:hi].replace("\n", " ")
-                  key = snippet[:200]
-                  if key not in shown:
-                      print(f"[{needle}] {snippet}")
-                      shown.add(key)
+          text = Path("/tmp/main.js").read_text(encoding="utf-8", errors="ignore")
+          start = text.find("const heroOut")
+          print(text[start:start + 3200])
           PY
