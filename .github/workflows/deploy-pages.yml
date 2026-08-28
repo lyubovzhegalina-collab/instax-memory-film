@@ -32,6 +32,28 @@ jobs:
           cp -a /tmp/mirror/instax-memory-film.lyubovzhegalina.chatgpt.site/. _site/
           touch _site/.nojekyll
 
+      - name: Fit hero camera within the viewport
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          page = Path("_site/index.html")
+          html = page.read_text(encoding="utf-8")
+          style = """
+          <style id="github-pages-camera-fit">
+            @media (min-width: 900px) {
+              .hero-product {
+                scale: 0.78 !important;
+                transform-origin: center center !important;
+              }
+            }
+          </style>
+          """
+          if 'id="github-pages-camera-fit"' not in html:
+              html = html.replace("</head>", style + "\n</head>")
+          page.write_text(html, encoding="utf-8")
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
