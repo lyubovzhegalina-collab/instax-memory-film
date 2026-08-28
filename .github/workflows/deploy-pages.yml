@@ -54,21 +54,6 @@ jobs:
           page.write_text(html, encoding="utf-8")
           PY
 
-      - name: Prevent camera transition layer overlap
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          script = Path("_site/src/main.js")
-          source = script.read_text(encoding="utf-8")
-          old = "const heroOut=range(p,.115,.17),v1In=range(p,.135,.165),v1Out=range(p,.625,.66),v2In=range(p,.625,.66),v2Out=range(p,.885,.915);\n  gsap.set(el.hero,{opacity:1-heroOut});gsap.set(el.v1,{opacity:Math.min(v1In,1-v1Out)});gsap.set(el.v2,{opacity:Math.min(v2In,1-v2Out)});gsap.set(el.final,{opacity:range(p,.89,.915)});"
-          new = """const heroVisible=p<.15?1:0,v1Visible=p>=.15&&p<.65?1:0,v2Visible=p>=.65&&p<.9?1:0,finalVisible=p>=.9?1:0;
-            gsap.set(el.hero,{opacity:heroVisible,visibility:heroVisible?'visible':'hidden'});gsap.set(el.v1,{opacity:v1Visible,visibility:v1Visible?'visible':'hidden'});gsap.set(el.v2,{opacity:v2Visible,visibility:v2Visible?'visible':'hidden'});gsap.set(el.final,{opacity:finalVisible,visibility:finalVisible?'visible':'hidden'});"""
-          if old not in source:
-              raise SystemExit("Expected transition opacity logic was not found")
-          script.write_text(source.replace(old, new, 1), encoding="utf-8")
-          PY
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
