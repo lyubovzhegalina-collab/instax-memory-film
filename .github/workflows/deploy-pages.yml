@@ -54,6 +54,385 @@ jobs:
           page.write_text(html, encoding="utf-8")
           PY
 
+      - name: Apply mobile responsive layout
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          stylesheet = Path("_site/style.css")
+          css = stylesheet.read_text(encoding="utf-8")
+          marker = "/* mobile-layout-v1 */"
+          mobile = r'''
+          /* mobile-layout-v1 */
+          @media (max-width: 900px) {
+            html {
+              scroll-padding-top: 64px;
+              background: #fff;
+            }
+
+            body {
+              min-width: 320px;
+              overscroll-behavior-y: none;
+              -webkit-text-size-adjust: 100%;
+            }
+
+            .loader {
+              gap: 14px;
+              padding: max(32px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
+            }
+
+            .loader:before {
+              width: min(72vw, 320px);
+              height: min(72vw, 320px);
+              top: 42%;
+            }
+
+            .loader-word {
+              font-size: clamp(72px, 25vw, 122px);
+              line-height: .72;
+            }
+
+            .loader-meta {
+              font-size: 8px;
+            }
+
+            .nav {
+              height: 64px;
+              padding-left: max(18px, env(safe-area-inset-left));
+              padding-right: max(18px, env(safe-area-inset-right));
+              grid-template-columns: 1fr auto;
+              mix-blend-mode: normal;
+              background: linear-gradient(to bottom, rgba(255,255,255,.96), rgba(255,255,255,.78) 72%, transparent);
+            }
+
+            .brand {
+              font-size: 24px;
+            }
+
+            .nav-end {
+              gap: 0;
+            }
+
+            .menu {
+              width: 42px;
+              height: 42px;
+              background: rgba(255,255,255,.88);
+            }
+
+            .story {
+              height: 760vh;
+              height: 760svh;
+            }
+
+            .visual-stage {
+              height: 100vh;
+              height: 100svh;
+              min-height: 560px;
+            }
+
+            .studio-light {
+              background: radial-gradient(circle at 54% 54%, #fff 0, #fff 52%, #f8fbf9 100%);
+            }
+
+            .product-layer {
+              object-fit: contain;
+              object-position: center 54%;
+            }
+
+            .hero-product,
+            .transition-01 {
+              transform: scale(1.48) translate(8%, 7%);
+              transform-origin: center;
+            }
+
+            .final-product,
+            .transition-02 {
+              transform: scale(1.08) translateY(5%);
+              transform-origin: center;
+            }
+
+            .copy {
+              text-shadow: 0 2px 18px rgba(255,255,255,.98);
+            }
+
+            .hero-copy {
+              left: max(18px, env(safe-area-inset-left));
+              top: 12svh;
+              width: min(69vw, 290px);
+            }
+
+            .design-copy {
+              left: auto;
+              right: max(18px, env(safe-area-inset-right));
+              top: 12svh;
+              width: min(70vw, 300px);
+            }
+
+            .memory-copy {
+              left: max(18px, env(safe-area-inset-left));
+              top: 12svh;
+              width: min(62vw, 260px);
+            }
+
+            .eyebrow {
+              margin-bottom: 18px;
+              font-size: 9px;
+            }
+
+            h1 {
+              font-size: clamp(64px, 18.5vw, 86px);
+              line-height: .84;
+            }
+
+            h2 {
+              font-size: clamp(50px, 14.2vw, 68px);
+              line-height: .86;
+            }
+
+            .copy p {
+              margin-top: 18px;
+              font-size: 11px;
+              line-height: 1.55;
+            }
+
+            .scroll-cue {
+              margin-top: 24px;
+              font-size: 8px;
+            }
+
+            .memory-card {
+              width: clamp(92px, 26vw, 124px);
+              padding: 5px 5px 18px;
+              box-shadow: 0 12px 30px rgba(20,30,25,.1);
+            }
+
+            .memory-card figcaption {
+              display: block;
+              left: 6px;
+              bottom: 5px;
+              max-width: calc(100% - 12px);
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              font-size: 5px;
+            }
+
+            .card-1 {
+              left: -6vw;
+              top: 12svh;
+            }
+
+            .card-2 {
+              right: -6vw;
+              top: 18svh;
+            }
+
+            .card-3 {
+              left: -4vw;
+              bottom: 3svh;
+            }
+
+            .card-4 {
+              right: -5vw;
+              bottom: 2svh;
+            }
+
+            .card-5 {
+              display: none;
+            }
+
+            .final-slogan {
+              left: 50%;
+              right: auto;
+              bottom: 13svh;
+              width: calc(100% - 32px);
+              padding: 9px 12px;
+              transform: translate(-50%, 25px);
+              background: rgba(255,255,255,.82);
+              backdrop-filter: blur(8px);
+              font-size: clamp(42px, 12.5vw, 62px);
+              line-height: .84;
+              text-align: center;
+              text-shadow: none;
+            }
+
+            .preorder-form {
+              left: max(16px, env(safe-area-inset-left));
+              right: max(16px, env(safe-area-inset-right));
+              top: max(76px, 9svh);
+              width: auto;
+              max-width: none;
+              padding: 16px;
+              border-radius: 2px;
+              background: rgba(255,255,255,.94);
+              box-shadow: 0 16px 44px rgba(28,48,40,.12);
+            }
+
+            .preorder-head {
+              gap: 6px;
+              margin-bottom: 14px;
+            }
+
+            .preorder-head strong {
+              font-size: 27px;
+            }
+
+            .preorder-form label {
+              grid-template-columns: 64px 1fr;
+            }
+
+            .preorder-form input {
+              height: 46px;
+              font-size: 16px;
+            }
+
+            .preorder-form button {
+              height: 48px;
+              margin-top: 12px;
+            }
+
+            .form-status {
+              min-height: 18px;
+              margin-top: 7px;
+            }
+
+            footer {
+              min-height: 58px;
+              height: auto;
+              gap: 12px;
+              padding: 15px max(18px, env(safe-area-inset-right)) max(15px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+              font-size: 7px;
+              line-height: 1.45;
+            }
+
+            footer span:nth-child(2) {
+              text-align: center;
+            }
+          }
+
+          @media (max-width: 520px) {
+            .story {
+              height: 740vh;
+              height: 740svh;
+            }
+
+            .hero-copy {
+              top: 11svh;
+              width: 72vw;
+            }
+
+            .design-copy {
+              top: 11svh;
+              width: 72vw;
+            }
+
+            .memory-copy {
+              top: 11svh;
+              width: 65vw;
+            }
+
+            .hero-product,
+            .transition-01 {
+              transform: scale(1.46) translate(8%, 8%);
+            }
+
+            .final-product,
+            .transition-02 {
+              transform: scale(1.05) translateY(6%);
+            }
+
+            .final-slogan {
+              bottom: 12svh;
+            }
+          }
+
+          @media (max-width: 380px) {
+            .hero-copy,
+            .design-copy,
+            .memory-copy {
+              left: 16px;
+              right: auto;
+              width: calc(100% - 32px);
+            }
+
+            h1 {
+              font-size: clamp(60px, 18vw, 70px);
+            }
+
+            h2 {
+              font-size: clamp(46px, 13.5vw, 56px);
+            }
+
+            .copy p {
+              font-size: 10px;
+            }
+
+            .preorder-form {
+              left: 12px;
+              right: 12px;
+              padding: 14px;
+            }
+
+            footer span:nth-child(2) {
+              display: none;
+            }
+          }
+
+          @media (max-width: 900px) and (max-height: 700px) {
+            .visual-stage {
+              min-height: 520px;
+            }
+
+            .hero-copy,
+            .design-copy,
+            .memory-copy {
+              top: 74px;
+            }
+
+            .eyebrow {
+              margin-bottom: 12px;
+            }
+
+            .copy p {
+              margin-top: 12px;
+            }
+
+            .scroll-cue {
+              margin-top: 14px;
+            }
+
+            .preorder-form {
+              top: 70px;
+              padding: 12px 14px;
+            }
+
+            .preorder-head {
+              margin-bottom: 10px;
+            }
+
+            .preorder-head strong {
+              font-size: 24px;
+            }
+
+            .preorder-form input {
+              height: 39px;
+            }
+
+            .preorder-form button {
+              height: 42px;
+              margin-top: 9px;
+            }
+
+            .final-slogan {
+              bottom: 8svh;
+            }
+          }
+          '''
+
+          if marker not in css:
+              stylesheet.write_text(css + "\n" + mobile, encoding="utf-8")
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
