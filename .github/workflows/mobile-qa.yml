@@ -1,0 +1,139 @@
+name: Mobile layout QA
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install browser driver
+        run: npm install --no-save puppeteer-core@24
+
+      - name: Validate mobile layouts
+        run: |
+          cat > /tmp/mobile-qa.mjs <<'JS'
+          import puppeteer from 'puppeteer-core';
+
+          const executablePath =
+            process.env.CHROME_PATH ||
+            '/usr/bin/google-chrome';
+
+          const browser = await puppeteer.launch({
+            executablePath,
+            headless: true,
+            args: ['--no-sandbox', '--disable-dev-shm-usage'],
+          });
+
+          const cases = [
+            { width: 390, height: 844, name: 'iphone-portrait' },
+            { width: 360, height: 640, name: 'compact-android' },
+          ];
+
+          let failed = false;
+
+          for (const testCase of cases) {
+            const page = await browser.newPage();
+            await page.setViewport({
+              width: testCase.width,
+              height: testCase.height,
+              deviceScaleFactor: 1,
+              isMobile: true,
+              hasTouch: true,
+            });
+            await page.goto(
+              'https://lyubovzhegalina-collab.github.io/instax-memory-film/?qa=mobile',
+              { waitUntil: 'networkidle2', timeout: 30000 },
+            );
+            await page.waitForFunction(
+              () => !document.body.classList.contains('is-loading'),
+              { timeout: 10000 },
+            );
+
+            const states = [
+              { name: 'hero', progress: 0 },
+              { name: 'design', progress: 0.42 },
+              { name: 'memory', progress: 0.84 },
+              { name: 'form', progress: 0.99 },
+            ];
+
+            for (const state of states) {
+              await page.evaluate((progress) => {
+                const story = document.querySelector('.story');
+                const distance = Math.max(0, story.offsetHeight - innerHeight);
+                scrollTo(0, distance * progress);
+              }, state.progress);
+              await new Promise((resolve) => setTimeout(resolve, 300));
+
+              const metrics = await page.evaluate((stateName) => {
+                const rect = (selector) => {
+                  const node = document.querySelector(selector);
+                  const box = node.getBoundingClientRect();
+                  const style = getComputedStyle(node);
+                  return {
+                    x: Math.round(box.x),
+                    y: Math.round(box.y),
+                    width: Math.round(box.width),
+                    height: Math.round(box.height),
+                    opacity: Number(style.opacity),
+                    display: style.display,
+                  };
+                };
+
+                const documentWidth = Math.max(
+                  document.documentElement.scrollWidth,
+                  document.body.scrollWidth,
+                );
+
+                return {
+                  state: stateName,
+                  viewport: { width: innerWidth, height: innerHeight },
+                  overflowX: documentWidth - innerWidth,
+                  hero: rect('.hero-copy'),
+                  design: rect('.design-copy'),
+                  memory: rect('.memory-copy'),
+                  form: rect('.preorder-form'),
+                  slogan: rect('.final-slogan'),
+                  inputHeight: Math.round(document.querySelector('.preorder-form input').getBoundingClientRect().height),
+                  buttonHeight: Math.round(document.querySelector('.preorder-form button').getBoundingClientRect().height),
+                };
+              }, state.name);
+
+              console.log(JSON.stringify({ case: testCase.name, ...metrics }));
+
+              if (metrics.overflowX > 1) failed = true;
+              if (metrics.inputHeight < 39 || metrics.buttonHeight < 42) failed = true;
+
+              if (state.name === 'hero' && metrics.hero.opacity > 0.5) {
+                if (metrics.hero.x < 0 || metrics.hero.y < 60 || metrics.hero.x + metrics.hero.width > metrics.viewport.width + 1) failed = true;
+              }
+
+              if (state.name === 'design' && metrics.design.opacity > 0.5) {
+                if (metrics.design.x < 0 || metrics.design.y < 60 || metrics.design.x + metrics.design.width > metrics.viewport.width + 1) failed = true;
+              }
+
+              if (state.name === 'memory' && metrics.memory.opacity > 0.5) {
+                if (metrics.memory.x < 0 || metrics.memory.y < 60 || metrics.memory.x + metrics.memory.width > metrics.viewport.width + 1) failed = true;
+              }
+
+              if (state.name === 'form' && metrics.form.opacity > 0.5) {
+                if (
+                  metrics.form.x < 0 ||
+                  metrics.form.y < 60 ||
+                  metrics.form.x + metrics.form.width > metrics.viewport.width + 1 ||
+                  metrics.form.y + metrics.form.height > metrics.viewport.height + 1
+                ) failed = true;
+              }
+            }
+
+            await page.close();
+          }
+
+          await browser.close();
+          if (failed) process.exit(1);
+          JS
+          node /tmp/mobile-qa.mjs
