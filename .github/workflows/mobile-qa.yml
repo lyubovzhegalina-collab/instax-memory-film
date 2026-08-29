@@ -16,7 +16,7 @@ jobs:
 
       - name: Validate mobile layouts
         run: |
-          cat > /tmp/mobile-qa.mjs <<'JS'
+          cat > mobile-qa.mjs <<'JS'
           import puppeteer from 'puppeteer-core';
 
           const executablePath =
@@ -136,4 +136,4 @@ jobs:
           await browser.close();
           if (failed) process.exit(1);
           JS
-          node /tmp/mobile-qa.mjs
+          node mobile-qa.mjs
